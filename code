@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Quiz with Countdown Timer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f3f3;
+      padding: 20px;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .timer {
+      font-size: 22px;
+      font-weight: bold;
+      color: #d9534f;
+      text-align: right;
+    }
+    .question {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+    .options label {
+      display: block;
+      margin: 6px 0;
+    }
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background: #0275d8;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover { background: #025aa5; }
+    #result { font-size: 20px; font-weight: bold; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="timer" id="timer">Time Left: 01:00</div>
+
+    <div class="question" id="question">Loading question...</div>
+
+    <div class="options" id="options"></div>
+
+    <button onclick="nextQuestion()">Next</button>
+
+    <div id="result"></div>
+  </div>
+
+<script>
+  let questions = [
+    {
+      q: "Which of these is NOT a JavaScript data type?",
+      options: ["String", "Number", "Boolean", "Character"],
+      answer: 3
+    },
+    {
+      q: "What does CSS stand for?",
+      options: ["Cascading Style Sheets", "Creative Style System", "Coded Style Syntax", "Computer Style Sheets"],
+      answer: 0
+    }
+  ];
+
+  let index = 0;
+  let score = 0;
+  let time = 60; // 1 minute timer
+
+  function loadQuestion() {
+    if (index >= questions.length) return finishQuiz();
+
+    document.getElementById("question").innerText = questions[index].q;
+
+    let optHTML = "";
+    questions[index].options.forEach((opt, i) => {
+      optHTML += <label><input type='radio' name='option' value='${i}'> ${opt}</label>;
+    });
+
+    document.getElementById("options").innerHTML = optHTML;
+  }
+
+  function nextQuestion() {
+    let selected = document.querySelector('input[name="option"]:checked');
+
+    if (selected && parseInt(selected.value) === questions[index].answer) {
+      score++;
+    }
+
+    index++;
+    loadQuestion();
+  }
+
+  function finishQuiz() {
+    document.getElementById("result").innerText = Your Score: ${score} / ${questions.length};
+    document.getElementById("question").style.display = "none";
+    document.getElementById("options").style.display = "none";
+  }
+
+  function startTimer() {
+    let timer = setInterval(() => {
+      time--;
+      let m = String(Math.floor(time / 60)).padStart(2, '0');
+      let s = String(time % 60).padStart(2, '0');
+      document.getElementById("timer").innerText = Time Left: ${m}:${s};
+
+      if (time <= 0) {
+        clearInterval(timer);
+        finishQuiz();
+      }
+    }, 1000);
+  }
+
+  loadQuestion();
+  startTimer();
+</script>
+</body>
+</html>
